@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智学笔记 | AI驱动的个人学习助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#7c3aed',
+                        accent: '#06b6d4',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass {
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(20px);
+                -webkit-backdrop-filter: blur(20px);
+            }
+            .glass-card {
+                background: rgba(255, 255, 255, 0.7);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #4f46e5 100%);
+            }
+            .gradient-text {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            }
+            .typing-cursor::after {
+                content: '|';
+                animation: blink 1s infinite;
+            }
+            @keyframes blink {
+                0%, 50% { opacity: 1; }
+                51%, 100% { opacity: 0; }
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .slide-up {
+                animation: slideUp 0.3s ease-out;
+            }
+            @keyframes slideUp {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .hover-lift {
+                transition: all 0.3s ease;
+            }
+            .hover-lift:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.2);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg font-sans">
+    <!-- 顶部导航栏 -->
+    <nav class="glass fixed top-0 left-0 right-0 z-50 border-b border-white/20 shadow-lg">
+        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center text-white shadow-lg">
+                    <i class="fa fa-book-open text-lg"></i>
+                </div>
+                <h1 class="text-xl font-bold gradient-text">智学笔记</h1>
+                <span class="px-2 py-1 bg-primary/10 text-primary text-xs rounded-full">v2.0</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="p-2 rounded-full hover:bg-white/20 transition-all" title="帮助中心">
+                    <i class="fa fa-question-circle text-gray-700"></i>
+                </button>
+                <button class="p-2 rounded-full hover:bg-white/20 transition-all" title="设置">
+                    <i class="fa fa-cog text-gray-700"></i>
+                </button>
+                <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all shadow-lg hover-lift">
+                    <i class="fa fa-github mr-2"></i>项目仓库
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="container mx-auto pt-24 pb-10 px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- 左侧边栏 -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- 学习数据统计模块 -->
+                <div class="glass-card rounded-2xl p-6 shadow-xl hover-lift">
+                    <h3 class="text-lg font-bold mb-4 flex items-center">
+                        <i class="fa fa-bar-chart text-primary mr-2"></i>学习数据
+                    </h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center p-3 bg-primary/5 rounded-xl">
+                            <p class="text-2xl font-bold gradient-text">2</p>
+                            <p class="text-xs text-gray-600">已上传文件</p>
+                        </div>
+                        <div class="text-center p-3 bg-secondary/5 rounded-xl">
+                            <p class="text-2xl font-bold gradient-text">128</p>
+                            <p class="text-xs text-gray-600">关联知识点</p>
+                        </div>
+                        <div class="text-center p-3 bg-accent/5 rounded-xl">
+                            <p class="text-2xl font-bold gradient-text">16</p>
+                            <p class="text-xs text-gray-600">已提问次数</p>
+                        </div>
+                        <div class="text-center p-3 bg-success/5 rounded-xl">
+                            <p class="text-2xl font-bold gradient-text">92%</p>
+                            <p class="text-xs text-gray-600">回答准确率</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 上传区域 -->
+                <div class="glass-card rounded-2xl p-6 shadow-xl hover-lift">
+                    <h3 class="text-lg font-bold mb-4 flex items-center">
+                        <i class="fa fa-cloud-upload text-primary mr-2"></i>上传笔记
+                    </h3>
+                    <div id="drop-area" class="border-2 border-dashed border-primary/50 rounded-xl p-6 text-center cursor-pointer hover:border-primary hover:bg-primary/5 transition-all">
+                        <i class="fa fa-file-text-o text-4xl text-primary/70 mb-3"></i>
+                        <p class="text-gray-600 mb-2">拖拽文件到此处</p>
+                        <p class="text-sm text-gray-500">支持 PDF / TXT / MD / DOCX</p>
+                        <button class="mt-4 px-4 py-2 bg-primary/10 text-primary rounded-lg hover:bg-primary/20 transition-all">
+                            选择文件
+                        </button>
+                    </div>
+                    
+                    <!-- 已上传文件列表 -->
+                    <div class="mt-6 space-y-2">
+                        <h4 class="text-sm font-semibold text-gray-700 mb-2">已上传文件</h4>
+                        <div class="flex items-center justify-between p-3 bg-white/50 rounded-lg hover:bg-white/70 transition-all">
+                            <div class="flex items-center">
+                                <i class="fa fa-file-pdf-o text-red-500 mr-2"></i>
+                                <span class="text-sm truncate">七年级语文作文素材.pdf</span>
+                            </div>
+                            <button class="text-gray-400 hover:text-red-500 transition-all">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-white/50 rounded-lg hover:bg-white/70 transition-all">
+                            <div class="flex items-center">
+                                <i class="fa fa-file-text-o text-blue-500 mr-2"></i>
+                                <span class="text-sm truncate">数学知识点总结.md</span>
+                            </div>
+                            <button class="text-gray-400 hover:text-red-500 transition-all">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button id="build-btn" class="w-full mt-4 py-3 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all shadow-lg hover-lift">
+                        <i class="fa fa-cogs mr-2"></i>构建知识库
+                    </button>
+                </div>
+
+                <!-- 历史对话模块 -->
+                <div class="glass-card rounded-2xl p-6 shadow-xl hover-lift">
+                    <h3 class="text-lg font-bold mb-4 flex items-center justify-between">
+                        <span><i class="fa fa-history text-primary mr-2"></i>历史对话</span>
+                        <button class="text-xs text-primary hover:underline">清空</button>
+                    </h3>
+                    <div class="space-y-2 max-h-48 overflow-y-auto">
+                        <div class="p-2 bg-primary/5 rounded-lg cursor-pointer hover:bg-primary/10 transition-all">
+                            <p class="text-sm truncate">总结核心知识点</p>
+                        </div>
+                        <div class="p-2 bg-white/50 rounded-lg cursor-pointer hover:bg-white/70 transition-all">
+                            <p class="text-sm truncate">生成复习提纲</p>
+                        </div>
+                        <div class="p-2 bg-white/50 rounded-lg cursor-pointer hover:bg-white/70 transition-all">
+                            <p class="text-sm truncate">提取高频考点</p>
+                        </div>
+                        <div class="p-2 bg-white/50 rounded-lg cursor-pointer hover:bg-white/70 transition-all">
+                            <p class="text-sm truncate">生成模拟试题</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 知识图谱预览 -->
+                <div class="glass-card rounded-2xl p-6 shadow-xl hover-lift">
+                    <h3 class="text-lg font-bold mb-4 flex items-center">
+                        <i class="fa fa-sitemap text-primary mr-2"></i>知识图谱
+                    </h3>
+                    <div class="h-40 bg-white/50 rounded-lg flex items-center justify-center overflow-hidden">
+                        <img src="https://picsum.photos/id/180/350/250" alt="知识图谱预览" class="w-full h-full object-cover rounded-lg opacity-80">
+                    </div>
+                    <div class="mt-3 flex justify-between items-center">
+                        <p class="text-sm text-gray-500">已关联知识点：128个</p>
+                        <button class="text-xs text-primary hover:underline">查看详情</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧主聊天区 -->
+            <div class="lg:col-span-3 glass-card rounded-2xl shadow-xl flex flex-col h-[calc(100vh-120px)]">
+                <!-- 聊天头部 -->
+                <div class="p-6 border-b border-white/20">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-xl font-bold gradient-text">AI笔记智能问答助手</h2>
+                            <p class="text-sm text-gray-600">基于DeepSeek大模型 + RAG检索增强技术</p>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <button id="export-btn" class="px-3 py-1 bg-white/50 text-gray-700 rounded-lg hover:bg-white/70 transition-all" title="导出对话">
+                                <i class="fa fa-download mr-1"></i>导出
+                            </button>
+                            <span class="px-3 py-1 bg-success/10 text-success rounded-full text-sm">
+                                <i class="fa fa-check-circle mr-1"></i>知识库已就绪
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- 快速提问卡片 -->
+                    <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <button class="quick-question p-3 bg-primary/5 rounded-xl hover:bg-primary/10 transition-all text-left hover-lift">
+                            <i class="fa fa-book text-primary mb-2"></i>
+                            <p class="text-sm font-medium">总结核心知识点</p>
+                        </button>
+                        <button class="quick-question p-3 bg-secondary/5 rounded-xl hover:bg-secondary/10 transition-all text-left hover-lift">
+                            <i class="fa fa-list text-secondary mb-2"></i>
+                            <p class="text-sm font-medium">生成复习提纲</p>
+                        </button>
+                        <button class="quick-question p-3 bg-accent/5 rounded-xl hover:bg-accent/10 transition-all text-left hover-lift">
+                            <i class="fa fa-star text-accent mb-2"></i>
+                            <p class="text-sm font-medium">提取高频考点</p>
+                        </button>
+                        <button class="quick-question p-3 bg-warning/5 rounded-xl hover:bg-warning/10 transition-all text-left hover-lift">
+                            <i class="fa fa-pencil text-warning mb-2"></i>
+                            <p class="text-sm font-medium">生成模拟试题</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 聊天消息区 -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-6">
+                    <!-- 欢迎消息 -->
+                    <div class="flex items-start space-x-3 fade-in">
+                        <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center text-white shadow-lg">
+                            <i class="fa fa-robot"></i>
+                        </div>
+                        <div class="max-w-[75%]">
+                            <div class="bg-white rounded-2xl rounded-tl-none p-5 shadow-sm">
+                                <p class="font-medium">👋 你好！我是你的AI学习助手，已经帮你整理好了上传的所有笔记。</p>
+                                <p class="mt-3">我可以帮你：</p>
+                                <ul class="mt-2 ml-4 list-disc text-gray-700 space-y-1">
+                                    <li>提问任意知识点，获得精准解答</li>
+                                    <li>总结章节内容，梳理知识框架</li>
+                                    <li>生成个性化复习计划和模拟试题</li>
+                                    <li>对比不同知识点的区别与联系</li>
+                                </ul>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">10:30</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 输入区域 -->
+                <div class="p-6 border-t border-white/20">
+                    <div class="flex items-end space-x-3">
+                        <div class="flex-1 relative">
+                            <textarea id="user-input" rows="2" placeholder="输入你的问题，按Enter发送，Shift+Enter换行..." 
+                                class="w-full p-4 pr-12 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none shadow-sm"></textarea>
+                            <button class="absolute right-3 bottom-3 text-gray-400 hover:text-primary transition-all" title="添加附件">
+                                <i class="fa fa-paperclip"></i>
+                            </button>
+                        </div>
+                        <button id="send-btn" class="px-6 py-4 bg-primary text-white rounded-xl hover:bg-primary/90 transition-all shadow-lg hover-lift">
+                            <i class="fa fa-paper-plane mr-2"></i>发送
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 text-center">
+                        AI回答仅供参考，请结合实际学习内容验证 | 基于DeepSeek大模型构建
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="glass py-4 border-t border-white/20">
+        <div class="container mx-auto px-6 text-center text-sm text-gray-600">
+            <p>© 2025 智学笔记 | AI驱动的个人学习助手 | 基于DeepSeek大模型构建</p>
+        </div>
+    </footer>
+
+    <!-- 加载动画模态框 -->
+    <div id="loading-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="glass-card rounded-2xl p-8 text-center w-80">
+            <div class="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <h3 class="text-lg font-bold mb-2">正在构建知识库</h3>
+            <p class="text-gray-600 mb-4">正在解析文件并生成向量嵌入...</p>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-primary h-2 rounded-full animate-pulse" style="width: 75%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导出成功提示 -->
+    <div id="export-toast" class="fixed bottom-6 right-6 glass-card rounded-xl p-4 shadow-xl slide-up hidden">
+        <div class="flex items-center space-x-2">
+            <i class="fa fa-check-circle text-success text-lg"></i>
+            <p>对话记录已导出为PDF文件</p>
+        </div>
+    </div>
+
+    <script>
+        // 打字机效果函数
+        function typeWriter(element, text, speed = 25) {
+            let i = 0;
+            element.innerHTML = '';
+            element.classList.add('typing-cursor');
+            
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    element.classList.remove('typing-cursor');
+                }
+            }
+            type();
+        }
+
+        // 添加消息到聊天区
+        function addMessage(content, isUser = false, showSource = false) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex items-start space-x-3 fade-in ${isUser ? 'flex-row-reverse space-x-reverse' : ''}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg ${isUser ? 'bg-accent' : 'gradient-bg'}`;
+            avatar.innerHTML = isUser ? '<i class="fa fa-user"></i>' : '<i class="fa fa-robot"></i>';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'max-w-[75%]';
+            
+            const bubble = document.createElement('div');
+            bubble.className = `rounded-2xl p-5 shadow-sm ${isUser ? 'bg-accent text-white rounded-tr-none' : 'bg-white rounded-tl-none'}`;
+            
+            const time = document.createElement('p');
+            time.className = `text-xs text-gray-500 mt-2 ${isUser ? 'text-right' : ''}`;
+            const now = new Date();
+            time.textContent = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            messageDiv.appendChild(avatar);
+            messageContent.appendChild(bubble);
+            messageContent.appendChild(time);
+            messageDiv.appendChild(messageContent);
+            chatMessages.appendChild(messageDiv);
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // 添加来源标注
+            if (showSource && !isUser) {
+                const sourceDiv = document.createElement('div');
+                sourceDiv.className = 'mt-3 p-3 bg-gray-50 rounded-lg text-sm';
+                sourceDiv.innerHTML = `
+                    <p class="font-medium text-gray-700 mb-2">📌 回答参考来源：</p>
+                    <div class="space-y-1">
+                        <p class="text-gray-600">• 《七年级语文作文素材.pdf》第3-5页</p>
+                        <p class="text-gray-600">• 《数学知识点总结.md》第2章</p>
+                    </div>
+                `;
+                messageContent.insertBefore(sourceDiv, time);
+            }
+            
+            return bubble;
+        }
+
+        // 模拟AI回答
+        const aiResponses = {
+            "总结核心知识点": "好的，我已为你总结七年级语文下册核心知识点：\n\n1. **文言文重点**：《陋室铭》《爱莲说》《河中石兽》等篇目，掌握常见文言实词、虚词和特殊句式\n2. **现代文阅读**：掌握记叙文六要素、人物描写方法、环境描写作用\n3. **写作技巧**：学会运用细节描写、首尾呼应、借景抒情等手法\n4. **文学常识**：了解鲁迅、老舍、朱自清等作家的生平及代表作",
+            
+            "生成复习提纲": "以下是为你生成的七年级语文下册复习提纲：\n\n**第一单元：成长感悟**\n- 重点课文：《从百草园到三味书屋》《爸爸的花儿落了》\n- 核心考点：梳理文章线索，体会作者情感\n\n**第二单元：家国情怀**\n- 重点课文：《黄河颂》《最后一课》\n- 核心考点：分析修辞手法，理解文章主题\n\n**第三单元：凡人小事**\n- 重点课文：《阿长与<山海经>》《老王》\n- 核心考点：分析人物形象，把握文章主旨",
+            
+            "提取高频考点": "七年级语文下册高频考点提取：\n\n1. **文言文默写**：《陋室铭》《爱莲说》是必考篇目，重点背诵名句\n2. **词语运用**：考查成语的正确使用和近义词辨析\n3. **病句修改**：常见类型有搭配不当、成分残缺、语序不当\n4. **阅读理解**：记叙文是重点，考查内容理解、句子赏析、主旨概括\n5. **写作**：常考主题有成长、亲情、友情、坚持，注意结构清晰和细节描写",
+            
+            "生成模拟试题": "七年级语文下册模拟试题（部分）：\n\n一、基础知识积累与运用\n1. 下列加点字注音完全正确的一项是（  ）\n2. 下列词语中没有错别字的一项是（  ）\n3. 下列句子中加点成语使用恰当的一项是（  ）\n\n二、文言文阅读\n阅读《陋室铭》，回答下列问题\n1. 解释下列加点词语\n2. 翻译下列句子\n3. 文章表达了作者怎样的思想感情？\n\n三、现代文阅读\n（略）\n\n四、写作\n请以\"成长中的一件事\"为题，写一篇不少于500字的记叙文"
+        };
+
+        // 发送按钮点击事件
+        document.getElementById('send-btn').addEventListener('click', function() {
+            const userInput = document.getElementById('user-input');
+            const message = userInput.value.trim();
+            
+            if (message) {
+                // 添加用户消息
+                addMessage(message, true);
+                userInput.value = '';
+                
+                // 模拟AI思考
+                setTimeout(() => {
+                    const aiBubble = addMessage('', false, true);
+                    const response = aiResponses[message] || "我已结合你的笔记内容进行分析，这个问题的答案是：\n\n（此处会根据实际笔记内容生成精准回答，包含知识点讲解、例题解析和易错点提醒）";
+                    typeWriter(aiBubble, response);
+                }, 1200);
+            }
+        });
+
+        // 快速提问按钮点击事件
+        document.querySelectorAll('.quick-question').forEach(button => {
+            button.addEventListener('click', function() {
+                const question = this.querySelector('p').textContent.trim();
+                document.getElementById('user-input').value = question;
+                document.getElementById('send-btn').click();
+            });
+        });
+
+        // 构建知识库按钮点击事件
+        document.getElementById('build-btn').addEventListener('click', function() {
+            const loadingModal = document.getElementById('loading-modal');
+            loadingModal.classList.remove('hidden');
+            
+            // 模拟构建过程
+            setTimeout(() => {
+                loadingModal.classList.add('hidden');
+                const aiBubble = addMessage('', false);
+                typeWriter(aiBubble, "✅ 知识库构建完成！已成功解析2个文件，提取128个知识点，生成知识图谱。现在你可以开始提问了。");
+            }, 3500);
+        });
+
+        // 导出按钮点击事件
+        document.getElementById('export-btn').addEventListener('click', function() {
+            const exportToast = document.getElementById('export-toast');
+            exportToast.classList.remove('hidden');
+            
+            // 3秒后隐藏提示
+            setTimeout(() => {
+                exportToast.classList.add('hidden');
+            }, 3000);
+        });
+
+        // 拖拽上传效果
+        const dropArea = document.getElementById('drop-area');
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, preventDefaults, false);
+        });
+        
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, highlight, false);
+        });
+        
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, unhighlight, false);
+        });
+        
+        function highlight() {
+            dropArea.classList.add('border-primary', 'bg-primary/5');
+        }
+        
+        function unhighlight() {
+            dropArea.classList.remove('border-primary', 'bg-primary/5');
+        }
+        
+        dropArea.addEventListener('drop', handleDrop, false);
+        
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            // 模拟文件上传
+            console.log('上传文件:', files);
+        }
+
+        // 回车键发送消息
+        document.getElementById('user-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                document.getElementById('send-btn').click();
+            }
+        });
+
+        // 历史对话点击事件
+        document.querySelectorAll('#chat-messages ~ div .space-y-2 div').forEach(item => {
+            item.addEventListener('click', function() {
+                const question = this.querySelector('p').textContent.trim();
+                document.getElementById('user-input').value = question;
+                document.getElementById('send-btn').click();
+            });
+        });
+    </script>
+</body>
+</html>
